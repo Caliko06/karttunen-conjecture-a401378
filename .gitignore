@@ -1,0 +1,11 @@
+__pycache__/
+.lake/
+*.olean
+src/hunt_exact
+src/diag_0clean
+src/hunt_fast
+src/hunt_cycles
+lane_tuples/hunt_k2345
+lane_tuples/search_tuples
+lane_tuples/verify_double_cross
+lane_smooth/sieve_smooth

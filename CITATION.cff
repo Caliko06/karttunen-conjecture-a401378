@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+title: "Cyclotomic Reductions, Resultant Obstructions, and Unconditional Families for Karttunen's Conjecture on Prime-Consecutive Squares (OEIS A401378)"
+message: "If you use these proofs, Lean formalizations, or search algorithms, please cite this work."
+type: software
+version: "1.0"
+authors:
+  - family-names: Miranda
+    given-names: Angel
+  - family-names: Petrovich
+    given-names: Petronila
+  - family-names: Weri
+    given-names: Glenn
+repository-code: "https://github.com/Caliko06/karttunen-conjecture-a401378"
+date-released: 2026-11-28
+keywords:
+  - sum-of-divisors function
+  - OEIS A401378
+  - OEIS A401379
+  - OEIS A401377
+  - OEIS A105402
+  - OEIS A401386
+  - OEIS A166329
+  - Antti Karttunen
+  - consecutive primes
+  - prime-deficient numbers
+  - cyclotomic polynomials
+  - resultant bounds
+  - Nagell-Ljunggren equation
+  - quadratic reciprocity
+  - Lean 4
+  - Mathlib
+abstract: "Structural cyclotomic reductions, shifted resultant bounds, unconditional proofs on N = 2^(2e1)*3^(2e2) and OEIS A166329, single-gap sharpness theorems, exhaustive C++ verification across 17,997,000 consecutive prime blocks, and Lean 4 + Mathlib formalization for Antti Karttunen's conjecture OEIS A401378."

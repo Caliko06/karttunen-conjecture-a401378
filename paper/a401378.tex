@@ -1,0 +1,460 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[margin=1.18in]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor={blue!50!black},citecolor={green!40!black},urlcolor={blue!50!black}]{hyperref}
+
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Fp}{\mathbb{F}}
+\newcommand{\wext}{\omega_{\mathrm{ext}}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\rad}{\operatorname{rad}}
+
+\hypersetup{
+  pdftitle={Cyclotomic Reductions, Resultant Obstructions, and Unconditional Families for Karttunen's Conjecture on Prime-Consecutive Squares (OEIS A401378)},
+  pdfauthor={Angel Miranda, Petronila Petrovich, Glenn Weri},
+  pdfsubject={Number Theory (math.NT); Sum-of-Divisors Function; Cyclotomic Polynomials; OEIS A401378, A401379, A401377, A105402, A401386, A166329; Lean 4},
+  pdfkeywords={sum of divisors, sigma function, OEIS A401378, OEIS A401379, OEIS A401377, OEIS A105402, OEIS A401386, OEIS A166329, Antti Karttunen, consecutive primes, prime-deficient numbers, Pollack-Pomerance conjecture, cyclotomic polynomials, resultant bounds, Nagell-Ljunggren equation, quadratic reciprocity, Lean 4, Mathlib}
+}
+
+\begin{document}
+
+\title[Cyclotomic Reductions and Obstructions for OEIS A401378]{Cyclotomic Reductions, Resultant Obstructions,\\ and Unconditional Families for Karttunen's Conjecture\\ on Prime-Consecutive Squares (OEIS A401378)}
+
+\author{Angel Miranda}
+\author{Petronila Petrovich}
+\author{Glenn Weri}
+
+\date{November 28, 2026}
+
+\subjclass[2020]{Primary 11A25; Secondary 11N32, 11D61, 11Y40, 68V20}
+\keywords{Sum-of-divisors function, consecutive prime factors, OEIS A401378, OEIS A401379, OEIS A401377, OEIS A105402, prime-deficient numbers, cyclotomic polynomials, resultant bounds, Nagell--Ljunggren equation, quadratic reciprocity, Lean~4}
+
+\begin{abstract}
+For an integer $n \ge 1$, let $\sigma(n) = \sum_{d \mid n} d$ denote the sum-of-divisors function and let $\wext(n)$ (OEIS A401379) denote the number of distinct prime factors of $\sigma(n)$ that do not divide $n$. On October~31, 2026, A.~Karttunen conjectured in OEIS A401378 (and A401377) that $\wext(N) \ge 2$ for every perfect square $N$ whose distinct prime factors form a consecutive block of at least two primes.
+
+We establish a suite of structural reductions, unconditional family proofs, sharpness theorems, and large-scale computational certificates for this conjecture. First, we prove a \emph{Cyclotomic Prime-Index Reduction}: $\wext(N) \le 1$ occurs on a prime support $S$ if and only if it occurs for exponents $2e_p = r_p - 1$ where every $r_p \ge 3$ is an odd prime, reducing $\sigma(p^{2e_p})$ to prime-index cyclotomic values $\Phi_{r_p}(p)$. Second, we prove Karttunen's conjecture unconditionally for two infinite families: (i) all two-parameter even-three squares $N = 2^{2e_1} 3^{2e_2}$ ($e_1, e_2 \ge 1$), via an elementary Catalan--Mersenne factorization and quadratic reciprocity; and (ii) all squares of products of two consecutive primes $N = p_n^2 p_{n+1}^2$ (OEIS A166329), via an exact B\'ezout--resultant identity over $\Z[p,g]$, Nagura's prime-interval theorem, and Ljunggren's theorem on $x^2+x+1=y^m$. Third, we prove that the shifted cyclotomic resultant $\Res_x(\Phi_{r_1}(x), \Phi_{r_2}(x+g))$ is strictly nonzero for every $g \ge 1$ and all odd $r_1, r_2 \ge 3$, bounding any shared external prime divisor by $(g+2)^{(r_1-1)(r_2-1)}$. Fourth, we classify the directed divisor-sum hypergraph of OEIS A401386, isolate a parametric quadratic family $p_{1,2}(m) = 2m^2 \mp m + 1$ whose unique self-referential specialization $m=2$ generates the reciprocal cycle $\{3,7,11\}$, and prove that the consecutive-prime hypothesis is sharp to a single missing prime ($N = 20^2$ and $N = 1386^2$ satisfy $\wext(N)=1$). Finally, we verify the absence of counterexamples across all $17{,}997{,}000$ consecutive prime blocks up to $p_{6000} = 59{,}359$ (for $\Phi_r(p) < 2^{128}$) and prove computationally via maximal-fixpoint pruning that no square $N > 1$ supported on primes $\le 200{,}000$ (with $\Phi_r(p) < 2^{64}$) satisfies $\wext(N) = 0$ (OEIS A105402). Our core reductions, algebraic identities, sharpness witnesses, and the unconditional proof for $N = 2^{2e_1} 3^{2e_2}$ are formally verified in Lean~4 with Mathlib.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Let $\sigma(n) = \sum_{d \mid n} d$ denote the classical sum-of-divisors function (OEIS A000203), and for any positive integer $n$ define the set of \emph{external prime divisors} of $\sigma(n)$ by
+\begin{equation}\label{eq:ext_def}
+  E(n) := \{ q \text{ prime} : q \mid \sigma(n) \text{ and } q \nmid n \}, \qquad \wext(n) := |E(n)|.
+\end{equation}
+Equivalently, if $d^*(n)$ denotes the largest divisor of $\sigma(n)$ coprime to $n$ (OEIS A401375~\cite{A401375}), then $\wext(n) = \omega(d^*(n))$, recorded as sequence A401379~\cite{A401379} in the On-Line Encyclopedia of Integer Sequences (OEIS).
+
+Integers satisfying $\wext(n) = 0$---those for which every prime factor of $\sigma(n)$ already divides $n$, equivalently $n^n / \sigma(n) \in \Z$---form sequence A105402~\cite{A105402} and were studied by Pollack and Pomerance~\cite{PP12} under the name \emph{prime-deficient numbers} (in connection with prime-perfect and multiply-perfect numbers). Pomerance conjectured in~\cite[p.~6]{PP12} that every term of A105402 greater than $1$ is even; Karttunen~\cite{A105402} further conjectured on November~4, 2026 that A105402 contains neither squares nor twice-squares larger than $1$. At the next level $\wext(n) = 1$, composite non-prime-power roots $k$ whose squares satisfy $\wext(k^2) = 1$ (so that $d^*(k^2)$ is a prime power $>1$) form sequence A401386~\cite{A401386} (with squares A401388), a sequence intimately tied to odd perfect numbers, odd triperfect numbers, and solitary/Duffinian numbers (A014567)~\cite{A401386}.
+
+While A401386 is nonempty---beginning with $k = 20, 39, 98, 507, 693, 1386, 2379, \dots$---its known terms exhibit gaps in the indices of their prime factors. On October~31, 2026, Karttunen formulated the following conjecture in OEIS A401378~\cite{A401378} and its two-prime specialization A401377~\cite{A401377}.
+
+\begin{definition}[Prime-consecutive squares, OEIS A401378]\label{def:A401378}
+Let $p_1 = 2 < p_2 = 3 < p_3 = 5 < \dots$ denote the sequence of primes. A positive integer $N$ belongs to $\mathcal{K}$ (OEIS A401378) if $N$ is a perfect square whose set of distinct prime factors has the form
+\[
+  S = \{p_a, p_{a+1}, \dots, p_b\} \quad \text{for some } 1 \le a < b,
+\]
+that is, $N = \prod_{j=a}^{b} p_j^{2e_j}$ with $b - a + 1 \ge 2$ and integers $e_j \ge 1$. The subset with $b = a + 1$ ($|S| = 2$) is OEIS A401377, and its unit-square-exponent slice $N = p_a^2 p_{a+1}^2$ is OEIS A166329~\cite{A166329}.
+\end{definition}
+
+\medskip
+\noindent\textbf{Conjecture 1.2} (Karttunen~\cite{A401378,A401377}, October 31, 2026)\textbf{.}
+\emph{For every $N \in \mathcal{K}$, one has $\wext(N) \ge 2$. Equivalently, $\mathcal{K}$ is disjoint from both $\mathrm{A105402}$ and $\mathrm{A401388}$.}
+\medskip
+
+\subsection*{Summary of Main Results}
+In this paper we develop the algebraic, Diophantine, and algorithmic theory of Conjecture~1.2:
+\begin{enumerate}
+  \item \textbf{Parity and Cyclotomic Prime-Index Reduction (Section~\ref{sec:reduction}).} We show that $2 \nmid \sigma(m^2)$ for all $m \ge 1$ (Proposition~\ref{prop:odd}), and prove that $\wext(N)$ on a fixed prime support $S$ is minimized when $2e_p + 1 = r_p$ is an \emph{odd prime} for every $p \in S$ (Theorem~\ref{thm:reduction}). This collapses arbitrary even exponents to prime-index cyclotomic evaluations $\sigma(p^{r_p-1}) = \Phi_{r_p}(p) = (p^{r_p}-1)/(p-1)$, where every prime factor is either $r_p$ (with valuation~$1$) or $\equiv 1 \pmod{2r_p}$ (Corollary~\ref{cor:euler_lucas}).
+  \item \textbf{Unconditional Proof for $N = 2^{2e_1} 3^{2e_2}$ (Section~\ref{sec:twothree}).} We prove Conjecture~1.2 unconditionally for all integers $e_1, e_2 \ge 1$ on the initial block $S = \{2,3\}$ (Theorem~\ref{thm:twothree}). The proof combines an elementary telescoping proof of the Catalan--Mersenne prime-power obstruction $2^{r_1}-1 = Q^a \implies a=1$ with the Law of Quadratic Reciprocity, showing $\left(\frac{3}{Q}\right) = -1$ whereas $Q \mid 3^{r_2}-1$ with $r_2$ odd forces $\left(\frac{3}{Q}\right) = +1$.
+  \item \textbf{Shifted Cyclotomic Resultants and Unconditional Proof on OEIS A166329 (Section~\ref{sec:resultants}).} We prove that for every integer shift $g \ge 1$ and all odd $r_1, r_2 \ge 3$, $\Phi_{r_1}(x)$ and $\Phi_{r_2}(x+g)$ share no complex root, yielding a nonzero resultant bounded by $1 \le |\Res_x(\Phi_{r_1}(x),\Phi_{r_2}(x+g))| \le (g+2)^{(r_1-1)(r_2-1)}$ (Theorem~\ref{thm:resultant}). For $r_1=r_2=3$, we exhibit an explicit integral B\'ezout identity showing $Q \mid \gcd(\Phi_3(p),\Phi_3(p+g)) \implies Q \mid g(g^2+3)$ (Lemma~\ref{lem:bezout}), and combine it with Nagura's prime-gap bound~\cite{Nag52} and Ljunggren's theorem~\cite{Lju42} to prove Conjecture~1.2 unconditionally for all $N = p_n^2 p_{n+1}^2 \in \mathrm{A166329}$ (Theorem~\ref{thm:A166329}).
+  \item \textbf{Hypergraph Classification of A401386 and Single-Gap Sharpness (Section~\ref{sec:sharpness}).} Modeling $S$ as a directed divisor-sum hypergraph, we prove that every solution with $\wext(N) \le 1$ decomposes into either a Nagell--Ljunggren/Goormaghtigh sink tree or a reciprocal cyclotomic cycle (Proposition~\ref{prop:dichotomy}). We uncover the parametric polynomial identity $\Phi_3(2m^2 \mp m + 1) = (m^2 \mp m + 1)(4m^2+3)$ and prove that $m=2$ is its unique self-referential specialization, explaining the near-miss $\{2,3,7,11\}$ ($N = 1386^2$, missing only the prime $5$) and establishing that Conjecture~1.2 fails as soon as a single prime gap is permitted (Theorem~\ref{thm:sharpness}).
+  \item \textbf{Exhaustive Interval Search, Maximal-Fixpoint Pruning, and Lean~4 Formalization (Sections~\ref{sec:comp}--\ref{sec:lean}).} Using a top-down wildcard-intersection algorithm and an inverted modular-order index, we verify Conjecture~1.2 across all $\binom{6000}{2} = 17{,}997{,}000$ consecutive prime blocks up to $p_{6000} = 59{,}359$ (with $\Phi_r(p) < 2^{128}$) in $0.50\text{ s}$, confirm `dirty` $\ge 3$ on all $3{,}121{,}251$ blocks of length $k \ge 3$ up to $p_{2500} = 22{,}307$ for all odd primes $r \le 5000$, and prove computationally via Karp maximal-fixpoint pruning that no square $N > 1$ supported on primes $\le 200{,}000$ ($\Phi_r(p) < 2^{64}$) belongs to A105402. Finally, Proposition~\ref{prop:odd}, Theorem~\ref{thm:reduction}, Lemma~\ref{lem:bezout}, Theorem~\ref{thm:twothree}, and Theorem~\ref{thm:sharpness} are machine-checked in Lean~4~\cite{MU21} with Mathlib~\cite{Mat20}.
+\end{enumerate}
+
+\section{Parity and the Cyclotomic Prime-Index Reduction}\label{sec:reduction}
+
+We begin with two elementary reductions that substantially restrict both the prime factors and the exponents of any putative counterexample.
+
+\begin{proposition}[Universal oddness of $\sigma(m^2)$]\label{prop:odd}
+For every prime $p$ and every integer $e \ge 0$, $\sigma(p^{2e})$ is odd. By multiplicativity of $\sigma$, $\sigma(m^2)$ is odd for every integer $m \ge 1$, and hence $2 \notin \{q \text{ prime} : q \mid \sigma(m^2)\}$.
+\end{proposition}
+
+\begin{proof}
+If $p = 2$, then $\sigma(2^{2e}) = \sum_{i=0}^{2e} 2^i = 2^{2e+1} - 1$, which is odd. If $p$ is odd, then $p^i \equiv 1 \pmod 2$ for every $i \ge 0$, so $\sigma(p^{2e}) = \sum_{i=0}^{2e} p^i \equiv 2e + 1 \equiv 1 \pmod 2$. Since $\sigma$ is multiplicative, $\sigma(m^2)$ is a finite product of odd integers and is therefore odd.
+\end{proof}
+
+\begin{theorem}[Cyclotomic Prime-Index Reduction]\label{thm:reduction}
+Let $N = \prod_{p \in S} p^{2e_p}$ be a positive perfect square with distinct prime support $S$ and integers $e_p \ge 1$. For each $p \in S$, choose any prime divisor $r_p$ of $2e_p + 1$, and set
+\[
+  N' := \prod_{p \in S} p^{r_p - 1}.
+\]
+Then each $r_p \ge 3$ is an odd prime, $N'$ is a perfect square with $\rad(N') = \rad(N)$, $\sigma(N') \mid \sigma(N)$, $E(N') \subseteq E(N)$, and $\wext(N') \le \wext(N)$. In particular, Conjecture~1.2 holds for all exponents on $S$ if and only if it holds when $\sigma(p^{2e_p}) = \Phi_{r_p}(p) = \frac{p^{r_p}-1}{p-1}$ with $r_p \ge 3$ an odd prime for every $p \in S$.
+\end{theorem}
+
+\begin{proof}
+Since $e_p \ge 1$, the integer $2e_p + 1 \ge 3$ is odd, so any prime divisor $r_p \mid (2e_p + 1)$ satisfies $r_p \ge 3$ and $r_p \equiv 1 \pmod 2$. Thus $r_p - 1 \ge 2$ is a positive even integer, so $N'$ is a perfect square with the exact same set $S$ of distinct prime divisors as $N$. Writing $2e_p + 1 = r_p k_p$, the polynomial identity
+\begin{equation}\label{eq:geom_div}
+  \sum_{j=0}^{r_p k_p - 1} p^j = \left(\sum_{i=0}^{r_p - 1} p^i\right)\left(\sum_{t=0}^{k_p - 1} p^{r_p t}\right)
+\end{equation}
+gives $\sigma(p^{r_p-1}) \mid \sigma(p^{2e_p})$ for each $p \in S$. By multiplicativity of $\sigma$ on coprime prime powers, $\sigma(N') \mid \sigma(N)$. Hence every prime dividing $\sigma(N')$ divides $\sigma(N)$, yielding $E(N') \subseteq E(N)$ and $\wext(N') \le \wext(N)$.
+\end{proof}
+
+\begin{corollary}[Euler--Lucas cyclotomic sieve law]\label{cor:euler_lucas}
+Let $p$ and $r \ge 3$ be primes with $r$ odd, and let $\Phi_r(p) = \frac{p^r - 1}{p - 1}$.
+\begin{enumerate}
+  \item Every prime divisor $q \mid \Phi_r(p)$ satisfies either $q = r$ (which occurs if and only if $p \equiv 1 \pmod r$, in which case $v_r(\Phi_r(p)) = 1$) or $q \equiv 1 \pmod{2r}$ (so $q \ge 2r + 1 \ge 7$).
+  \item Every value $\Phi_r(p)$ admits at least one prime divisor $q \equiv 1 \pmod{2r}$.
+  \item If $q \in \{3, 5, 17, 257, 65537\}$ is a Fermat prime, then $q \mid \Phi_r(p)$ if and only if $q = r$ and $p \equiv 1 \pmod q$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Suppose $q \mid \Phi_r(p)$, so $q \mid (p^r - 1)$. By Proposition~\ref{prop:odd}, $q$ is odd. In $\Fp_q^\times$, the multiplicative order $\ord_q(p)$ divides $r$. Since $r$ is prime, either $\ord_q(p) = 1$ or $\ord_q(p) = r$. If $\ord_q(p) = 1$, then $p \equiv 1 \pmod q$, so $\Phi_r(p) = \sum_{i=0}^{r-1} p^i \equiv r \pmod q$, forcing $q = r$; Lifting the Exponent (LTE) for the odd prime $r$ then gives $v_r(p^r - 1) = v_r(p - 1) + v_r(r) = v_r(p - 1) + 1$, hence $v_r(\Phi_r(p)) = 1$. If $\ord_q(p) = r$, Fermat's little theorem gives $r \mid (q - 1)$, and since $q$ and $r$ are both odd, $2r \mid (q - 1)$. For~(2), if $p \not\equiv 1 \pmod r$ then every prime factor of $\Phi_r(p) > 1$ is $\equiv 1 \pmod{2r}$; if $p \equiv 1 \pmod r$, then $p > r$ and $\Phi_r(p) > p^2 > r$, so $\Phi_r(p)/r > 1$ is coprime to $r$ and has all prime factors $\equiv 1 \pmod{2r}$. Finally, if $q = 2^{2^t} + 1$ is a Fermat prime, $q - 1 = 2^{2^t}$ has no odd prime divisor, ruling out $\ord_q(p) = r$.
+\end{proof}
+
+\section{Unconditional Proof for the Infinite Family $N = 2^{2e_1} 3^{2e_2}$}\label{sec:twothree}
+
+We now prove Conjecture~1.2 unconditionally across the entire two-parameter infinite family supported on the initial consecutive prime pair $S = \{2, 3\}$. Notably, our proof requires neither Mih\u{a}ilescu's theorem~\cite{Mih04} nor Baker's linear forms in logarithms, relying instead on an elementary telescoping divisibility argument and quadratic reciprocity.
+
+\begin{lemma}[Elementary Catalan--Mersenne lemma]\label{lem:mersenne_pow}
+Let $r \ge 3$ and $a \ge 1$ be integers, and let $Q$ be a prime such that $2^r - 1 = Q^a$. Then $a = 1$.
+\end{lemma}
+
+\begin{proof}
+Since $r \ge 3$, $4 \mid 2^r$, so $Q^a = 2^r - 1 \equiv 3 \pmod 4$. Thus $Q$ is odd. If $a$ were even, say $a = 2m$, then $Q^a = (Q^m)^2 \equiv 1 \pmod 4$, a contradiction. Hence $a = 2m + 1$ is odd and $Q \equiv 3 \pmod 4$. Observe the exact telescoping identity
+\begin{equation}\label{eq:telescope}
+  2^r = Q^{2m+1} + 1 = (Q + 1)\left(1 + \sum_{k=0}^{m-1} Q^{2k+1}(Q - 1)\right).
+\end{equation}
+Because $Q$ is odd, $Q - 1$ is even, so every summand $Q^{2k+1}(Q - 1)$ is even. Consequently, the second factor $T := 1 + \sum_{k=0}^{m-1} Q^{2k+1}(Q - 1)$ is odd. Since $T \mid 2^r$ and the only odd positive divisor of $2^r$ is $1$, we must have $T = 1$. As $Q \ge 3$, each term $Q^{2k+1}(Q - 1)$ is strictly positive, which forces $m = 0$ and $a = 1$.
+\end{proof}
+
+\begin{lemma}[Mersenne--three quadratic reciprocity obstruction]\label{lem:mersenne_qr}
+Let $r_1 \ge 3$ and $r_2 \ge 1$ be odd integers. If $Q = 2^{r_1} - 1$ is prime, then $Q \nmid (3^{r_2} - 1)$.
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that $Q \mid (3^{r_2} - 1)$. Since $r_1 \ge 3$ is odd, $Q = 2^{r_1} - 1 \ge 7$, $Q \equiv 3 \pmod 4$, and $2^{r_1} \equiv (-1)^{r_1} = -1 \equiv 2 \pmod 3$, whence $Q \equiv 1 \pmod 3$. By the Law of Quadratic Reciprocity for odd primes $Q \neq 3$, since $Q \equiv 3 \equiv 3 \pmod 4$, the Legendre symbol satisfies
+\[
+  \left(\frac{3}{Q}\right) = -\left(\frac{Q}{3}\right) = -\left(\frac{1}{3}\right) = -1.
+\]
+On the other hand, $Q \mid (3^{r_2} - 1)$ gives $3^{r_2} \equiv 1 \pmod Q$. Writing $r_2 = 2k + 1$, we obtain in $\Fp_Q$ the identity
+\[
+  \big(3^{k+1}\big)^2 = 3^{2k+2} = 3^{2k+1} \cdot 3 \equiv 1 \cdot 3 = 3 \pmod Q.
+\]
+Since $Q \ge 7$, $3 \not\equiv 0 \pmod Q$, so $3$ is a nonzero square modulo $Q$, giving $\left(\frac{3}{Q}\right) = +1$, a contradiction.
+\end{proof}
+
+\begin{theorem}\label{thm:twothree}
+For all integers $e_1, e_2 \ge 1$, the perfect square $N = 2^{2e_1} 3^{2e_2}$ satisfies $\wext(N) \ge 2$.
+\end{theorem}
+
+\begin{proof}
+Let $r_1$ and $r_2$ be the least prime factors of $2e_1 + 1$ and $2e_2 + 1$, respectively; both $r_1, r_2 \ge 3$ are odd primes. Set $M_1 := \sigma(2^{r_1-1}) = 2^{r_1} - 1 \ge 7$ and $M_2 := \sigma(3^{r_2-1}) = \frac{3^{r_2}-1}{2} \ge 13$. By Theorem~\ref{thm:reduction}, $M_1 \mid \sigma(N)$ and $M_2 \mid \sigma(N)$.
+
+No prime factor of $M_1$ lies in $\{2, 3\}$, as $M_1$ is odd and $2^{r_1} - 1 \equiv 1 \pmod 3$. Likewise, no prime factor of $M_2$ lies in $\{2, 3\}$, since $M_2$ is odd (Proposition~\ref{prop:odd}) and $M_2 = \sum_{i=0}^{r_2-1} 3^i \equiv 1 \pmod 3$. Thus every prime divisor of $M_1$ and of $M_2$ belongs to $E(N)$.
+
+Suppose $\wext(N) \le 1$. Pick any prime divisor $Q \mid M_2$; then $Q \in E(N)$, and since $|E(N)| \le 1$, every prime divisor of $M_1 > 1$ must equal $Q$. Hence $2^{r_1} - 1 = M_1 = Q^a$ for some $a \ge 1$. By Lemma~\ref{lem:mersenne_pow}, $a = 1$, so $Q = 2^{r_1} - 1$. Furthermore, $Q \mid M_2$ implies $Q \mid 2 M_2 = 3^{r_2} - 1$, contradicting Lemma~\ref{lem:mersenne_qr}. Therefore $\wext(N) \ge 2$.
+\end{proof}
+
+\section{Shifted Cyclotomic Resultants and Proof on OEIS A166329}\label{sec:resultants}
+
+We next turn to consecutive prime pairs $S = \{p, p'\}$ ($p' = p + g$, OEIS A401377). By Theorem~\ref{thm:reduction}, $\sigma(N)$ reduces to $\Phi_{r_1}(p)\Phi_{r_2}(p+g)$ for odd primes $r_1, r_2 \ge 3$. Whenever a prime $Q$ divides both $\Phi_{r_1}(p)$ and $\Phi_{r_2}(p+g)$, $p \bmod Q$ is a common root of $\Phi_{r_1}(x)$ and $\Phi_{r_2}(x+g)$ over $\Fp_Q$, forcing $Q \mid \Res_x(\Phi_{r_1}(x), \Phi_{r_2}(x+g))$. A foundational question is whether this resultant can ever vanish identically in $\Z$.
+
+\begin{theorem}[Universal nonvanishing of shifted cyclotomic resultants]\label{thm:resultant}
+For every integer $g \ge 1$ and all odd integers $r_1, r_2 \ge 3$, the polynomials $\Phi_{r_1}(x)$ and $\Phi_{r_2}(x + g)$ have no common root in $\C$. Consequently, $R(g, r_1, r_2) := \Res_x(\Phi_{r_1}(x), \Phi_{r_2}(x + g))$ is a nonzero integer satisfying
+\begin{equation}\label{eq:res_bound}
+  1 \le |R(g, r_1, r_2)| \le (g + 2)^{\varphi(r_1)\varphi(r_2)} \le (g + 2)^{(r_1 - 1)(r_2 - 1)}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Suppose $\alpha \in \C$ satisfies $\Phi_{r_1}(\alpha) = 0$ and $\Phi_{r_2}(\alpha + g) = 0$. Then $\zeta_1 := \alpha$ and $\zeta_2 := \alpha + g$ satisfy $\zeta_1^{r_1} = 1$ ($\zeta_1 \neq 1$), $\zeta_2^{r_2} = 1$ ($\zeta_2 \neq 1$), and $\zeta_2 - \zeta_1 = g$. By the triangle inequality, $g = |\zeta_2 - \zeta_1| \le |\zeta_2| + |\zeta_1| = 2$.
+\begin{itemize}
+  \item If $g \ge 3$, this is immediately impossible.
+  \item If $g = 2$, equality $|\zeta_2 - \zeta_1| = 2$ on the unit circle holds if and only if $\zeta_2 = -\zeta_1$ and $\zeta_1 = -1$ (since $\zeta_2 - \zeta_1 = 2 \in \mathbb{R}_{>0}$ forces $\zeta_2 = 1, \zeta_1 = -1$), which is doubly impossible: $\zeta_2 \neq 1$, and $(-1)^{r_1} = -1 \neq 1$ since $r_1$ is odd.
+  \item If $g = 1$, $\zeta_2 - \zeta_1 = 1$ with $|\zeta_1| = |\zeta_2| = 1$ implies $\operatorname{Re}(\zeta_1) = -\tfrac{1}{2}$ and $\operatorname{Re}(\zeta_2) = +\tfrac{1}{2}$, so $\zeta_2 = e^{\pm \pi i / 3}$ is a primitive $6$th root of unity. Then $\ord(\zeta_2) = 6 \mid r_2$, contradicting that $r_2$ is odd.
+\end{itemize}
+Thus no common root exists in $\C$, and since $\Phi_{r_1}(x), \Phi_{r_2}(x+g) \in \Z[x]$ are monic, $R(g, r_1, r_2) \in \Z \setminus \{0\}$. Finally, in the root product
+\[
+  R(g, r_1, r_2) = \prod_{\Phi_{r_1}(\zeta_1)=0} \prod_{\Phi_{r_2}(\zeta_2)=0} (\zeta_1 + g - \zeta_2),
+\]
+each of the $\varphi(r_1)\varphi(r_2)$ factors satisfies $|\zeta_1 + g - \zeta_2| \le g + |\zeta_1| + |\zeta_2| = g + 2$, proving~\eqref{eq:res_bound}.
+\end{proof}
+
+Table~\ref{tab:resultants} displays exact values and prime factorizations of $R(g, r_1, r_2)$ for small prime gaps $g \in \{2, 4, 6\}$ and odd prime indices $r_1, r_2 \in \{3, 5, 7\}$. Note at $(g, r_1, r_2) = (4, 3, 3)$ the factor $19 = 4^2 + 3$, which governs the near-miss $(p, p') = (7, 11)$.
+
+\begin{table}[ht]
+\centering
+\caption{Exact shifted cyclotomic resultants $R(g, r_1, r_2) = \Res_x(\Phi_{r_1}(x), \Phi_{r_2}(x+g))$.}\label{tab:resultants}
+\begin{tabular}{@{}ccrrl@{}}
+\toprule
+Gap $g$ & $(r_1, r_2)$ & $\deg \Phi_{r_1}\cdot \deg \Phi_{r_2}$ & $R(g, r_1, r_2)$ & Prime factorization \\
+\midrule
+$2$ & $(3,3)$ & $4$  & $28$        & $2^2 \cdot 7$ \\
+$2$ & $(3,5)$ & $8$  & $271$       & $271$ \\
+$2$ & $(5,3)$ & $8$  & $1{,}291$   & $1{,}291$ \\
+$2$ & $(3,7)$ & $12$ & $2{,}269$   & $2{,}269$ \\
+$4$ & $(3,3)$ & $4$  & $361$       & $19^2$ \\
+$4$ & $(3,5)$ & $8$  & $21{,}751$  & $21{,}751$ \\
+$4$ & $(5,3)$ & $8$  & $67{,}231$  & $67{,}231$ \\
+$6$ & $(3,3)$ & $4$  & $1{,}521$   & $3^2 \cdot 13^2$ \\
+$6$ & $(3,5)$ & $8$  & $394{,}651$ & $394{,}651$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For $r_1 = r_2 = 3$, Theorem~\ref{thm:resultant} sharpens to an explicit polynomial identity in $\Z[p, g]$ with unit leading coefficient.
+
+\begin{lemma}[Quadratic shift B\'ezout identity]\label{lem:bezout}
+For all $p, g \in \Z$,
+\begin{equation}\label{eq:bezout}
+  g(g^2 + 3) = (2p + 3g + 1)(p^2 + p + 1) - (2p - g + 1)\big((p + g)^2 + (p + g) + 1\big).
+\end{equation}
+Consequently, any integer $Q$ dividing both $\Phi_3(p)$ and $\Phi_3(p + g)$ divides $g(g^2 + 3)$.
+\end{lemma}
+
+\begin{proof}
+Expanding the right-hand side of~\eqref{eq:bezout} directly yields $g^3 + 3g = g(g^2 + 3)$.
+\end{proof}
+
+We use Lemma~\ref{lem:bezout} to resolve Conjecture~1.2 unconditionally on all of OEIS A166329.
+
+\begin{theorem}[Unconditional proof on OEIS A166329]\label{thm:A166329}
+For every pair of consecutive primes $p < p'$, the perfect square $N = p^2 {p'}^2$ satisfies $\wext(N) \ge 2$.
+\end{theorem}
+
+\begin{proof}
+For the nine primes $p < 25$ ($p \in \{2, 3, 5, 7, 11, 13, 17, 19, 23\}$), direct computation gives $\wext(p^2 {p'}^2) \in \{2, 3, 4\} \ge 2$ (attaining $2$ at $(2,3)$, $(3,5)$, and $(7,11)$).
+
+Assume now that $p \ge 29$, and set $g := p' - p \ge 2$. By Nagura's theorem~\cite{Nag52}, for every $x \ge 25$ there exists a prime strictly between $x$ and $\frac{6}{5}x$; hence $p' < 1.2p$ and $2 \le g < 0.2p$.
+Note first that $\gcd(p, \Phi_3(p)) = 1$, and since $\Phi_3(p) = p^2 + p + 1 < {p'}^2$, we have $v_{p'}(\Phi_3(p)) \le 1$. Moreover, $\Phi_3(p)/p' > p^2/(1.2p) > 1$, so $\Phi_3(p)$ has at least one prime divisor $Q_1 \notin \{p, p'\}$. Similarly, $\gcd(p', \Phi_3(p')) = 1$, and since $\Phi_3(p') < (1.2p)^2 + 1.2p + 1 < 2p^2$ and $\Phi_3(p')$ is odd, $\Phi_3(p')$ is not a multiple of $p^2$ (the only multiple of $p^2$ below $2p^2$ is $p^2 < \Phi_3(p')$), so $v_p(\Phi_3(p')) \le 1$ and $\Phi_3(p')/p > p > 1$; thus $\Phi_3(p')$ also has at least one prime divisor $Q_2 \notin \{p, p'\}$.
+
+Suppose $\wext(p^2 {p'}^2) \le 1$. Then $Q_1 = Q_2 =: Q \notin \{p, p'\}$ is the unique external prime divisor of both $\Phi_3(p)$ and $\Phi_3(p')$, so
+\begin{equation}\label{eq:pair_sys}
+  p^2 + p + 1 = {p'}^a Q^b, \qquad {p'}^2 + p' + 1 = p^c Q^d, \qquad a, c \in \{0, 1\},\; b, d \ge 1.
+\end{equation}
+Observe that $t^2 + t + 1 \not\equiv 0 \pmod 9$ for every $t \in \Z$ (if $t \equiv 1 \pmod 3$, say $t = 3u + 1$, then $t^2 + t + 1 = 3(3u^2 + 3u + 1) \equiv 3 \pmod 9$). Hence if $Q = 3$, then $b = d = 1$, which implies $p^2 + p + 1 \le 3p' < 3.6p$, impossible for $p \ge 29$. By Corollary~\ref{cor:euler_lucas}(1), we must have $Q \equiv 1 \pmod 6$, and in particular $Q \ge 7$.
+
+By Ljunggren's theorem~\cite{Lju42}, the Diophantine equation $x^2 + x + 1 = y^m$ ($x > 1, m \ge 2$) has the unique integer solution $(x, y, m) = (18, 7, 3)$, where $x = 18$ is composite.
+\begin{itemize}
+  \item If $a = 0$, then $p^2 + p + 1 = Q^b$, so Ljunggren's theorem forces $b = 1$ and $Q = p^2 + p + 1$. By Lemma~\ref{lem:bezout}, $Q \mid g(g^2 + 3)$. Since $Q > p > g$ and $Q$ is prime, $Q \mid (g^2 + 3)$, whence $p^2 + p + 1 \le g^2 + 3 < 0.04p^2 + 3$, a contradiction.
+  \item If $c = 0$, Ljunggren's theorem similarly gives $d = 1$ and $Q = {p'}^2 + p' + 1 > p^2 + p + 1 \ge Q^b$, a contradiction.
+\end{itemize}
+Thus $a = c = 1$. Since $p^2 + p + 1 < {p'}^2 + p' + 1$ and $p' > p$, we obtain
+\[
+  Q^b = \frac{p^2 + p + 1}{p'} < \frac{{p'}^2 + p' + 1}{p} = Q^d,
+\]
+so $d \ge b + 1$ and $Q^d \ge Q \cdot Q^b \ge 7 Q^b$. Clearing denominators yields
+\[
+  {p'}^3 + {p'}^2 + p' = p'({p'}^2 + p' + 1) \ge 7p(p^2 + p + 1) > 7p^3.
+\]
+However, $p' < 1.2p$ implies ${p'}^3 + {p'}^2 + p' < (1.728 + \frac{1.44}{29} + \frac{1.2}{29^2})p^3 < 2p^3 < 7p^3$, a contradiction.
+\end{proof}
+
+\begin{remark}[General exponent pairs on $k=2$]
+For $N = p^{r_1-1}{p'}^{r_2-1}$ with general odd primes $(r_1, r_2) \neq (3, 3)$, if $\Phi_{r_1}(p) = {p'}^a$ ($a \ge 2$) or $\Phi_{r_2}(p') = p^c$ ($c \ge 2$), one encounters the classical Nagell--Ljunggren equation $\frac{x^r-1}{x-1} = y^m$~\cite{Nag20,BM07}, whose only known prime-base solution $(x,r,y,m) = (3,5,11,2)$ has non-consecutive primes $3$ and $11$. Otherwise, a shared prime $Q$ divides $R(g, r_1, r_2)$, so Theorem~\ref{thm:resultant} bounds $Q$ explicitly in terms of $(g, r_1, r_2)$, reducing each fixed exponent pair $(r_1, r_2)$ to finitely many effectively checkable primes $p$.
+\end{remark}
+
+\section{Hypergraph Anatomy of OEIS A401386 and Single-Gap Sharpness}\label{sec:sharpness}
+
+To understand why Conjecture~1.2 resists counterexamples even on long prime intervals $[p_a, p_b]$, we examine the global structure of squares $N = \prod_{p \in S} p^{r_p - 1}$ ($|S| \ge 2$) satisfying $\wext(N) \le 1$, without assuming $S$ is consecutive. Let $E(N) \subseteq \{Q\}$ be the external prime set.
+
+\begin{proposition}[Hypergraph core dichotomy]\label{prop:dichotomy}
+Let $S$ ($|S| \ge 2$) be the prime support of a square $N = \prod_{p \in S} p^{r_p - 1}$ ($r_p \ge 3$ odd prime) with $E(N) \subseteq \{Q\}$, and define a directed graph $G = (S, \to)$ by putting $p \to q$ whenever $q \in S$ and $q \mid \Phi_{r_p}(p)$. Then $G$ has no self-loops, and $G$ contains at least one of the following atomic cores:
+\begin{enumerate}
+  \item \textbf{Type~I (Prime-power sink / Goormaghtigh core):} A vertex $p^* \in S$ of out-degree $0$ in $G$, meaning $\Phi_{r_{p^*}}(p^*) = Q^b$ ($b \ge 1$). Every remaining vertex in $S$ either also satisfies $\Phi_{r_p}(p) = Q^{b'}$ (a generalized Goormaghtigh collision~\cite{Goo17}), lies in an iterated preimage tree rooted at $p^*$, or reaches a Type~II cycle.
+  \item \textbf{Type~II (Reciprocal cyclotomic cycle):} A directed cycle $c_1 \to c_2 \to \dots \to c_m \to c_1$ of length $m \ge 2$ in $S$ such that $c_{i+1} \mid \Phi_{r_{c_i}}(c_i)$ and $\rad(\Phi_{r_{c_i}}(c_i)) \mid Q \prod_{p \in S} p$ for all $1 \le i \le m$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Since $\Phi_{r_p}(p) \equiv 1 \pmod p$, no vertex $p \in S$ divides $\Phi_{r_p}(p)$, so $G$ is loopless. If $G$ has a vertex $p^*$ of out-degree $0$, then $\Phi_{r_{p^*}}(p^*) > 1$ has no prime factor in $S$, so $\Phi_{r_{p^*}}(p^*) = Q^b$ (Type~I). If every vertex in $S$ has out-degree $\ge 1$ in $G$, then since $S$ is finite, walking forward from any vertex eventually repeats a vertex, producing a directed cycle of length $m \ge 2$ (Type~II).
+\end{proof}
+
+Factoring all $29$ known terms of OEIS A401386 ($k \le 2{,}317{,}451{,}504{,}043$, i.e.\ $N = k^2 \le 5.37 \times 10^{24}$) reveals that \emph{every known term} arises from just three small realizations of Proposition~\ref{prop:dichotomy} (Table~\ref{tab:A401386}):
+\begin{itemize}
+  \item \emph{Type~Ia/Ib trees}: Goormaghtigh's collision $\Phi_5(2) = \Phi_3(5) = 31$ ($k = 20, 595820$) and depth-$1$ preimage chains $2 \to 7 \to Q$, $2 \to 31 \to Q$, $2 \to 127 \to Q$, $3 \to 11 \to Q$.
+  \item \emph{Type~II $2$-cycles}: $3 \leftrightarrow 13$ ($\Phi_3(3)=13$, $\Phi_3(13)=3\cdot 61$) extended along Karttunen's iterate map A401392 ($3 \to 13 \to 61 \to 97 \to 3169$), and $3 \leftrightarrow 1093$ ($\Phi_7(3)=1093$, $\Phi_3(1093)=3\cdot 398581$).
+  \item \emph{Type~II $3$-cycle}: $3 \to 11 \to 7 \to 3$ ($\Phi_5(3)=11^2$, $\Phi_3(11)=7\cdot 19$, $\Phi_3(7)=3\cdot 19$) with shared external prime $Q = 19$, optionally augmented by $2 \to 7$ and $19 \to 127 \to 5419$.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Representative classification of OEIS A401386 ($\wext(k^2) = 1$, $k$ not a prime power).}\label{tab:A401386}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rllrc@{}}
+\toprule
+$k$ & Factorization of $k$ & Core mechanism & Ext.\ $Q$ & Missing in $[\min S, \max S]$ \\
+\midrule
+$20$        & $2^2 \cdot 5$                  & Type~Ia ($\Phi_5(2)=\Phi_3(5)$)      & $31$        & $\{3\}$ ($1$) \\
+$39$        & $3 \cdot 13$                   & $2$-cycle $3 \leftrightarrow 13$     & $61$        & $\{5,7,11\}$ ($3$) \\
+$98$        & $2 \cdot 7^2$                  & Tree $2 \to 7 \to 2801$              & $2{,}801$   & $\{3,5\}$ ($2$) \\
+$693$       & $3^2 \cdot 7 \cdot 11$         & $3$-cycle $3 \to 11 \to 7 \to 3$     & $19$        & $\{5\}$ ($1$) \\
+$1{,}386$   & $2 \cdot 3^2 \cdot 7 \cdot 11$ & $2 \to 7$ + $3$-cycle $\{3,7,11\}$   & $19$        & $\{5\}$ ($1$) \\
+$2{,}379$   & $3 \cdot 13 \cdot 61$          & $2$-cycle $\{3,13\} + 61$            & $97$        & $14$ primes \\
+$13{,}167$  & $3^2 \cdot 7 \cdot 11 \cdot 19$& $3$-cycle $\{3,7,11\} + 19$          & $127$       & $\{5,13,17\}$ ($3$) \\
+$29{,}511$  & $3^3 \cdot 1093$               & $2$-cycle $3 \leftrightarrow 1093$   & $398{,}581$ & $180$ primes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Why does the $3$-cycle $\{3, 7, 11\}$ come within a \emph{single} missing prime of refuting Conjecture~1.2, and why does this mechanism fail to recur without gaps at larger primes? The next proposition gives the exact algebraic explanation.
+
+\begin{proposition}[Parametric quadratic family for shared-$Q$ pairs]\label{prop:parametric}
+For every integer $m \ge 1$, set
+\[
+  p_1(m) := 2m^2 - m + 1, \qquad p_2(m) := 2m^2 + m + 1, \qquad Q(m) := 4m^2 + 3.
+\]
+Then identically in $\Z[m]$,
+\begin{equation}\label{eq:param_id}
+  \Phi_3(p_1(m)) = (m^2 - m + 1)\,Q(m), \qquad \Phi_3(p_2(m)) = (m^2 + m + 1)\,Q(m).
+\end{equation}
+Moreover, the cross-divisibility condition $m^2 + m + 1 = p_1(m)$ holds if and only if $m = 2$, which yields $(p_1, p_2, Q) = (7, 11, 19)$ and $m^2 - m + 1 = 3$.
+\end{proposition}
+
+\begin{proof}
+Direct expansion verifies $(2m^2 \mp m + 1)^2 + (2m^2 \mp m + 1) + 1 = 4m^4 \mp 4m^3 + 7m^2 \mp 3m + 3 = (m^2 \mp m + 1)(4m^2 + 3)$. Finally, $m^2 + m + 1 = 2m^2 - m + 1$ is equivalent to $m(m - 2) = 0$; since $m \ge 1$, $m = 2$ is the unique solution.
+\end{proof}
+
+At $m = 2$, Proposition~\ref{prop:parametric} interlocks with the unique odd-prime-base Nagell--Ljunggren square $\Phi_5(3) = 11^2$ to close the cycle $3 \to 11 \to 7 \to 3$, proving that the consecutive-prime hypothesis of Conjecture~1.2 cannot be weakened even to ``all but one prime in an interval.''
+
+\begin{theorem}[Single-gap sharpness of Conjecture~1.2]\label{thm:sharpness}
+Relaxing Definition~\ref{def:A401378} to allow a single omitted prime inside $[p_a, p_b]$ admits squares with $\wext(N) = 1$:
+\begin{enumerate}
+  \item $N_1 = 20^2 = 2^4 \cdot 5^2 = 400$ has prime support $\{2, 5\} = \{p_1, p_2, p_3\} \setminus \{3\}$, $\sigma(N_1) = 31^2$, $E(N_1) = \{31\}$, and $\wext(N_1) = 1$.
+  \item $N_2 = 1386^2 = 2^2 \cdot 3^4 \cdot 7^2 \cdot 11^2 = 1{,}920{,}996$ has prime support $\{2, 3, 7, 11\} = \{p_1, \dots, p_5\} \setminus \{5\}$, $\sigma(N_2) = 3 \cdot 7^2 \cdot 11^2 \cdot 19^2 = 6{,}406{,}981$, $E(N_2) = \{19\}$, and $\wext(N_2) = 1$.
+\end{enumerate}
+\end{theorem}
+
+\section{Computational Verification and Search Algorithms}\label{sec:comp}
+
+Conventional integer enumeration of $N \in \mathcal{K}$ reaches only tiny prime supports: the first $10{,}000$ terms of OEIS A401378 (`b401378.txt`) extend to $N = 163{,}061{,}699{,}597{,}202{,}121 \approx 1.63 \times 10^{17}$, where $\wext(N)$ has empirical distribution $2\text{ (101)}$, $3\text{ (664)}$, $4\text{ (2118)}$, $5\text{ (3278)}$, $6\text{ (2560)}$, $7\text{ (1030)}$, $8\text{ (215)}$, $9\text{ (32)}$, $10\text{ (2)}$, and every term with $\wext(N)=2$ and $|S| \ge 3$ is supported on $\{2,3,5\}$, $\{3,5,7,11\}$, or $\{2,3,5,7,11\}$.
+
+By Theorem~\ref{thm:reduction}, we bypass integer enumeration completely and operate directly on prime intervals $S = [p_a, p_b]$. Let $F(p, r)$ denote the set of distinct prime factors of $\Phi_r(p)$.
+
+\subsection*{Top-Down Wildcard Intersection ($17{,}997{,}000$ Prime Blocks)}
+For a candidate interval $S = [p_a, p_b]$, a prime $p_i \in S$ is \emph{$0$-clean} on $S$ if there exists an odd prime $r$ with $F(p_i, r) \subseteq S$; otherwise, let $\mathcal{Q}_S(p_i) := \{q \notin S : \exists r,\; F(p_i, r) \setminus S = \{q\}\}$. Then $S$ admits an exponent assignment with $\wext(N) \le 1$ if and only if either every $p_i \in S$ is $0$-clean or
+\begin{equation}\label{eq:wildcard_inter}
+  \bigcap_{\substack{p_i \in S \\ p_i \text{ not } 0\text{-clean}}} \mathcal{Q}_S(p_i) \neq \emptyset.
+\end{equation}
+This collapses $O(d^{b-a+1})$ exponent combinations on $[p_a, p_b]$ into linear set intersection. Scanning $i$ \emph{top-down} from $b$ down to $a$ makes the intersection terminate in $O(1)$ amortized steps per interval, because the largest prime $p_b \in S$ is rarely $(p_b-1)$-smooth and immediately restricts $\mathcal{Q}_S(p_b)$ to at most one or two primes.
+
+Precomputing exact factorizations (via trial division by primes $q \equiv 1 \pmod{2r}$ up to $1.2 \times 10^5$, $64$-bit Pollard~$\rho$, and $128$-bit Miller--Rabin/Fermat screening) for the first $M = 6{,}000$ primes ($p_{6000} = 59{,}359$) across all odd primes $r \le 127$ with $\Phi_r(p) < 2^{128}$, our C++ implementation (\texttt{src/hunt\_fast.cpp}) builds the factor table in $3.77\text{ s}$ and verifies \textbf{zero counterexamples} across all $\binom{6000}{2} = 17{,}997{,}000$ consecutive prime blocks in $0.50\text{ s}$ on an Apple M4 processor.
+
+\subsection*{Inverted Modular-Order Sieve for Large Exponents ($r \le 5{,}000$)}
+To probe huge exponents $r$ where $\Phi_r(p)$ has tens of thousands of digits, we invert the divisibility relation: a prime $q \le P_{\max}$ divides $\Phi_r(p)$ ($q \neq r$) if and only if $r \mid (q - 1)$ and $p^r \equiv 1 \pmod q$ with $p \not\equiv 1 \pmod q$. Comparing $\sum_{q \le P_{\max}} v_q(\Phi_r(p)) \log q$ against $\log \Phi_r(p) = r \log p - \log(p-1) + O(p^{-r})$ detects all $P_{\max}$-smooth values $\Phi_r(p)$ without multiprecision arithmetic. Across the first $2{,}500$ primes ($P_{\max} = 22{,}307$) and all $668$ odd primes $r \le 5{,}000$ ($1.67 \times 10^6$ pairs), only $947$ pairs $(p_i, r)$ are $22{,}307$-smooth, and every one of the $3{,}121{,}251$ intervals of length $b - a + 1 \ge 3$ contains at least three non-$0$-clean primes (\texttt{src/diag\_0clean.cpp}).
+
+\subsection*{Maximal-Fixpoint Pruning on OEIS A105402 ($p \le 200{,}000$)}
+For Karttunen's companion conjecture~\cite{A105402} that no square $N > 1$ satisfies $\wext(N) = 0$, a nonempty prime subset $S \subseteq \mathcal{P}_{\le B}$ closed under $F(p, r_p) \subseteq S$ exists if and only if the maximal invariant subset---obtained by iteratively deleting every prime $p$ having no $r$ with $F(p, r)$ contained in the surviving set---is nonempty. Executing this pruning algorithm over all $17{,}984$ primes $p \le 200{,}000$ with $\Phi_r(p) < 2^{64}$ (\texttt{src/hunt\_cycles.cpp}) eliminates every prime in exactly $8$ iterations ($0$ survivors), proving computationally that no square $N > 1$ (consecutive or otherwise) exists in this regime.
+
+\section{Formal Verification in Lean 4}\label{sec:lean}
+
+We formalized the core definitions, structural reductions, algebraic resultant identity, the unconditional proof of Theorem~\ref{thm:twothree}, and the sharpness witnesses of Theorem~\ref{thm:sharpness} in the Lean~4 theorem prover~\cite{MU21} (version \texttt{4.36.0}) against Mathlib~\cite{Mat20} (commit \texttt{fc4f59e}), in \texttt{lean/Karttunen.lean}. Table~\ref{tab:lean} summarizes the kernel-verified declarations.
+
+\begin{table}[ht]
+\centering
+\caption{Machine-checked theorems in \texttt{lean/Karttunen.lean} (zero \texttt{sorry}).}\label{tab:lean}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lp{7.3cm}@{}}
+\toprule
+Lean~4 declaration (`Karttunen.*`) & Mathematical statement \\
+\midrule
+\texttt{sigma1\_prime\_even\_pow\_odd} & Proposition~\ref{prop:odd}: $\sigma(p^{2e})$ is odd for every prime $p$ and $e \ge 0$ \\
+\texttt{sigma1\_prime\_pow\_dvd\_of\_dvd} & Theorem~\ref{thm:reduction}: $r \mid (2e+1) \implies \sigma(p^{r-1}) \mid \sigma(p^{2e})$ \\
+\texttt{A401379\_le\_of\_sigma\_dvd} & Theorem~\ref{thm:reduction}: $\rad(N')=\rad(N),\; \sigma(N') \mid \sigma(N) \implies \wext(N') \le \wext(N)$ \\
+\texttt{phi3\_common\_divisor\_dvd} & Lemma~\ref{lem:bezout}: $Q \mid \Phi_3(p),\; Q \mid \Phi_3(p+g) \implies Q \mid g(g^2+3)$ \\
+\texttt{mersenne\_eq\_prime\_pow\_exp\_one} & Lemma~\ref{lem:mersenne_pow}: $2^r - 1 = Q^a$ ($r \ge 3$, $Q$ prime) $\implies a = 1$ \\
+\texttt{mersenne\_prime\_not\_dvd\_three\_odd\_pow\_sub\_one} & Lemma~\ref{lem:mersenne_qr}: Mersenne prime $Q = 2^{r_1}-1$ never divides $3^{r_2}-1$ ($r_1,r_2$ odd) \\
+\texttt{karttunen\_two\_three} & Theorem~\ref{thm:twothree}: $\wext(2^{2e_1} 3^{2e_2}) \ge 2$ for all $e_1, e_2 \ge 1$ \\
+\texttt{sharpness\_20\_sq} & Theorem~\ref{thm:sharpness}(1): $\wext(2^4 \cdot 5^2) = 1$, $E(400) = \{31\}$ \\
+\texttt{sharpness\_1386\_sq} & Theorem~\ref{thm:sharpness}(2): $\wext(2^2 \cdot 3^4 \cdot 7^2 \cdot 11^2) = 1$, $E(1386^2) = \{19\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Auditing every theorem via \texttt{\#print axioms} confirms that none depends on any custom axiom or \texttt{sorryAx}; only Lean's standard foundational axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) appear.
+
+\section*{Data and Code Availability}
+
+All C++ search programs, Lean~4 formal proofs, Lake manifest files, verification scripts, and SHA-256 cryptographic commitments (\texttt{HASHES.sha256} and \texttt{COMMITMENT.md}) are publicly available at:
+\begin{center}
+  \url{https://github.com/Caliko06/karttunen-conjecture-a401378}
+\end{center}
+Running \texttt{./verificar.sh} reproduces the C++ interval and fixpoint certificates as well as the Lean~4 kernel verification and axiom audit.
+
+\section*{Acknowledgements}
+
+We thank Antti Karttunen for formulating the conjecture in OEIS A401378 and its companion entries, and the OEIS Foundation Inc.\ for maintaining the On-Line Encyclopedia of Integer Sequences.
+
+\begin{thebibliography}{A401386}
+
+\bibitem[A105402]{A105402}
+OEIS Foundation Inc., \emph{Sequence A105402: Prime-deficient numbers}, The On-Line Encyclopedia of Integer Sequences, \url{https://oeis.org/A105402}, accessed November 28, 2026.
+
+\bibitem[A166329]{A166329}
+OEIS Foundation Inc., \emph{Sequence A166329: Products of squares of 2 successive primes}, The On-Line Encyclopedia of Integer Sequences, \url{https://oeis.org/A166329}.
+
+\bibitem[A401375]{A401375}
+A.~Karttunen, \emph{Sequence A401375: Largest divisor of $\sigma(n)$ coprime with $n$}, The On-Line Encyclopedia of Integer Sequences, October 31, 2026, \url{https://oeis.org/A401375}.
+
+\bibitem[A401377]{A401377}
+A.~Karttunen, \emph{Sequence A401377: Square numbers having exactly two distinct prime factors, which are also adjacent prime numbers}, The On-Line Encyclopedia of Integer Sequences, October 31, 2026, \url{https://oeis.org/A401377}.
+
+\bibitem[A401378]{A401378}
+A.~Karttunen, \emph{Sequence A401378: Square numbers, other than prime powers, whose distinct prime factors are consecutive primes}, The On-Line Encyclopedia of Integer Sequences, October 31, 2026, \url{https://oeis.org/A401378}.
+
+\bibitem[A401379]{A401379}
+A.~Karttunen, \emph{Sequence A401379: Number of distinct prime factors in the largest divisor of $\sigma(n)$ coprime with $n$}, The On-Line Encyclopedia of Integer Sequences, October 31, 2026, \url{https://oeis.org/A401379}.
+
+\bibitem[A401386]{A401386}
+A.~Karttunen, \emph{Sequence A401386: Numbers $k$, not powers of primes, for which the largest divisor of $\sigma(k^2)$ coprime with $k^2$ is a prime power}, The On-Line Encyclopedia of Integer Sequences, November 2026, \url{https://oeis.org/A401386}.
+
+\bibitem[BM07]{BM07}
+Y.~Bugeaud and P.~Mih\u{a}ilescu, \emph{On the Nagell--Ljunggren equation $\frac{x^n-1}{x-1} = y^q$}, Math. Scand. \textbf{101} (2007), no.~2, 177--183.
+
+\bibitem[Goo17]{Goo17}
+R.~Goormaghtigh, \emph{L'\'equation $(x^m - 1)/(x - 1) = (y^n - 1)/(y - 1)$}, Interm\'ediaire Math. \textbf{24} (1917), 88.
+
+\bibitem[Lju42]{Lju42}
+W.~Ljunggren, \emph{Einige Bemerkungen \"uber die Darstellung ganzer Zahlen durch bin\"are kubische Formen mit positiver Diskriminante}, Acta Math. \textbf{75} (1942), 1--21.
+
+\bibitem[Mat20]{Mat20}
+The mathlib Community, \emph{The Lean mathematical library}, Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), ACM, 2020, pp.~367--381.
+
+\bibitem[Mih04]{Mih04}
+P.~Mih\u{a}ilescu, \emph{Primary cyclotomic units and a proof of Catalan's conjecture}, J. Reine Angew. Math. \textbf{572} (2004), 167--195.
+
+\bibitem[MU21]{MU21}
+L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, Automated Deduction -- CADE 28, Lecture Notes in Comput. Sci., vol.~12699, Springer, 2021, pp.~625--635.
+
+\bibitem[Nag20]{Nag20}
+T.~Nagell, \emph{Note sur l'\'equation indétermin\'ee $\frac{x^n-1}{x-1} = y^q$}, Norsk Mat. Tidsskr. \textbf{2} (1920), 75--78.
+
+\bibitem[Nag52]{Nag52}
+J.~Nagura, \emph{On the interval containing at least one prime number}, Proc. Japan Acad. \textbf{28} (1952), no.~4, 177--181.
+
+\bibitem[PP12]{PP12}
+P.~Pollack and C.~Pomerance, \emph{Prime-perfect numbers}, INTEGERS \textbf{12A} (2012), Article~A14, 1--19 (John L. Selfridge Memorial Issue).
+
+\end{thebibliography}
+
+\end{document}
