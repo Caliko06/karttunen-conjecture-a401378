@@ -6,7 +6,7 @@
 7cc53f2c2d2befa935ff2a7d262aea52ff5ba90a77e1bfdbf1ded7eb69fb969e
 ```
 
-`HASHES.sha256.ots` is the OpenTimestamps proof of that file (to be re-stamped for v1.2; until then the file in this tree is the v1.1 proof) to four public calendars (`a.pool.opentimestamps.org`, `b.pool.opentimestamps.org`, `eternitywall`, `catallaxy`), anchoring it in the Bitcoin blockchain. Until a Bitcoin block confirms it, `ots verify` reports it as pending.
+`HASHES.sha256.ots` is the OpenTimestamps proof of that file, submitted on 2026-11-29 to four public calendars (`a.pool.opentimestamps.org`, `b.pool.opentimestamps.org`, `eternitywall`, `catallaxy`), anchoring it in the Bitcoin blockchain. Until a Bitcoin block confirms it, `ots verify` reports it as pending.
 
 ## Author
 
