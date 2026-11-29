@@ -44,7 +44,7 @@ shasum -a 256 -c HASHES.sha256                                  # verify cryptog
   title        = {Cyclotomic Reductions, Resultant Obstructions, and Unconditional Families for {K}arttunen's Conjecture on Prime-Consecutive Squares ({OEIS} {A401378})},
   year         = {2026},
   howpublished = {\url{https://github.com/Caliko06/karttunen-conjecture-a401378}},
-  note         = {Preprint, Version 1.0}
+  note         = {Preprint, Version 1.2}
 }
 ```
 
@@ -53,3 +53,11 @@ shasum -a 256 -c HASHES.sha256                                  # verify cryptog
 [A401378](https://oeis.org/A401378) · [A401379](https://oeis.org/A401379) · [A401377](https://oeis.org/A401377) · [A105402](https://oeis.org/A105402) · [A401386](https://oeis.org/A401386) · [A401388](https://oeis.org/A401388) · [A166329](https://oeis.org/A166329) · [A401375](https://oeis.org/A401375) · [A014567](https://oeis.org/A014567)
 
 **Keywords:** sum-of-divisors function, sigma function, consecutive prime factors, OEIS A401378, OEIS A401379, OEIS A401377, OEIS A105402, prime-deficient numbers, Pollack–Pomerance conjecture, cyclotomic polynomials, resultant bounds, Nagell–Ljunggren equation, Goormaghtigh equation, quadratic reciprocity, Lean 4, Mathlib, number theory.
+
+## License
+
+Paper, documentation and data: CC BY 4.0. Code and Lean proofs: MIT. See `LICENSE`.
+
+## AI disclosure
+
+This work was produced largely by AI agents (Claude, Codex) under the author's direction; the author checked the results and is responsible for them. Only the Lean declarations are machine-checked; the other proofs are not peer reviewed. v1.2 fixes arithmetic errors in the resultant table and in sigma(1386^2) from earlier versions.

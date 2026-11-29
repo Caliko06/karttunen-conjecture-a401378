@@ -196,7 +196,7 @@ Thus no common root exists in $\C$, and since $\Phi_{r_1}(x), \Phi_{r_2}(x+g) \i
 each of the $\varphi(r_1)\varphi(r_2)$ factors satisfies $|\zeta_1 + g - \zeta_2| \le g + |\zeta_1| + |\zeta_2| = g + 2$, proving~\eqref{eq:res_bound}.
 \end{proof}
 
-Table~\ref{tab:resultants} displays exact values and prime factorizations of $R(g, r_1, r_2)$ for small prime gaps $g \in \{2, 4, 6\}$ and odd prime indices $r_1, r_2 \in \{3, 5, 7\}$. Note at $(g, r_1, r_2) = (4, 3, 3)$ the factor $19 = 4^2 + 3$, which governs the near-miss $(p, p') = (7, 11)$.
+Table~\ref{tab:resultants} displays exact values and prime factorizations of $R(g, r_1, r_2)$ for small prime gaps $g \in \{2, 4, 6\}$ and odd prime indices $r_1, r_2 \in \{3, 5, 7\}$. For $r_1 = r_2 = 3$ the values agree with the closed form $R(g,3,3) = g^2(g^2+3)$ (cf.\ Lemma~\ref{lem:bezout}); note at $(g, r_1, r_2) = (4, 3, 3)$ the factor $19 = 4^2 + 3$, which governs the near-miss $(p, p') = (7, 11)$.
 
 \begin{table}[ht]
 \centering
@@ -209,11 +209,11 @@ $2$ & $(3,3)$ & $4$  & $28$        & $2^2 \cdot 7$ \\
 $2$ & $(3,5)$ & $8$  & $271$       & $271$ \\
 $2$ & $(5,3)$ & $8$  & $1{,}291$   & $1{,}291$ \\
 $2$ & $(3,7)$ & $12$ & $2{,}269$   & $2{,}269$ \\
-$4$ & $(3,3)$ & $4$  & $361$       & $19^2$ \\
-$4$ & $(3,5)$ & $8$  & $21{,}751$  & $21{,}751$ \\
-$4$ & $(5,3)$ & $8$  & $67{,}231$  & $67{,}231$ \\
-$6$ & $(3,3)$ & $4$  & $1{,}521$   & $3^2 \cdot 13^2$ \\
-$6$ & $(3,5)$ & $8$  & $394{,}651$ & $394{,}651$ \\
+$4$ & $(3,3)$ & $4$  & $304$       & $2^4 \cdot 19$ \\
+$4$ & $(3,5)$ & $8$  & $52{,}981$  & $52{,}981$ \\
+$4$ & $(5,3)$ & $8$  & $131{,}821$ & $61 \cdot 2{,}161$ \\
+$6$ & $(3,3)$ & $4$  & $1{,}404$   & $2^2 \cdot 3^3 \cdot 13$ \\
+$6$ & $(3,5)$ & $8$  & $1{,}362{,}931$ & $1{,}362{,}931$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -338,7 +338,7 @@ At $m = 2$, Proposition~\ref{prop:parametric} interlocks with the unique odd-pri
 Relaxing Definition~\ref{def:A401378} to allow a single omitted prime inside $[p_a, p_b]$ admits squares with $\wext(N) = 1$:
 \begin{enumerate}
   \item $N_1 = 20^2 = 2^4 \cdot 5^2 = 400$ has prime support $\{2, 5\} = \{p_1, p_2, p_3\} \setminus \{3\}$, $\sigma(N_1) = 31^2$, $E(N_1) = \{31\}$, and $\wext(N_1) = 1$.
-  \item $N_2 = 1386^2 = 2^2 \cdot 3^4 \cdot 7^2 \cdot 11^2 = 1{,}920{,}996$ has prime support $\{2, 3, 7, 11\} = \{p_1, \dots, p_5\} \setminus \{5\}$, $\sigma(N_2) = 3 \cdot 7^2 \cdot 11^2 \cdot 19^2 = 6{,}406{,}981$, $E(N_2) = \{19\}$, and $\wext(N_2) = 1$.
+  \item $N_2 = 1386^2 = 2^2 \cdot 3^4 \cdot 7^2 \cdot 11^2 = 1{,}920{,}996$ has prime support $\{2, 3, 7, 11\} = \{p_1, \dots, p_5\} \setminus \{5\}$, $\sigma(N_2) = 3 \cdot 7^2 \cdot 11^2 \cdot 19^2 = 6{,}421{,}107$, $E(N_2) = \{19\}$, and $\wext(N_2) = 1$.
 \end{enumerate}
 \end{theorem}
 
@@ -398,6 +398,10 @@ All C++ search programs, Lean~4 formal proofs, Lake manifest files, verification
   \url{https://github.com/Caliko06/karttunen-conjecture-a401378}
 \end{center}
 Running \texttt{./verificar.sh} reproduces the C++ interval and fixpoint certificates as well as the Lean~4 kernel verification and axiom audit.
+
+\section*{Use of AI tools}
+
+This work was produced with extensive use of AI systems (large language model agents, including Anthropic Claude and OpenAI Codex) under the author's direction. The agents generated most of the proofs, the C++ search code, the Lean~4 formalization, and the text. The author directed the research, checked the results, and takes full responsibility for the content. The Lean~4 declarations listed in Table~\ref{tab:lean} are machine-checked by the Lean kernel; all other mathematical arguments, including the proof of Theorem~\ref{thm:A166329}, have not been peer reviewed. Version~1.2 corrects arithmetic errors present in earlier versions (Table~\ref{tab:resultants} and $\sigma(1386^2)$ in Theorem~\ref{thm:sharpness}); none of the corrected values is used in any proof.
 
 \section*{Acknowledgements}
 

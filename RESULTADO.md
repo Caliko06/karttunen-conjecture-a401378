@@ -12,7 +12,7 @@
   Demostramos que **la hipótesis de consecutividad es maximalmente ajustada a un solo primo faltante**: al permitir **un único hueco** en el bloque de primos consecutivos, existen contraejemplos explícitos (certificados en el kernel de Lean 4):
   1. $N_1 = 20^2 = 400 = 2^4 \cdot 5^2$ (soporte $\{2, 5\}$, falta solo el primo $3$): $\sigma(400) = 31^2 = 961 \implies \text{A401379}(400) = 1$ (único primo externo $Q = 31$, colisión de Goormaghtigh $\Phi_5(2) = \Phi_3(5) = 31$).
   2. $N_2 = 693^2 = 480{,}249 = 3^4 \cdot 7^2 \cdot 11^2$ (soporte $\{3, 7, 11\}$, falta solo el primo $5$): $\sigma(480{,}249) = 121 \cdot 57 \cdot 133 = 3 \cdot 7 \cdot 11^2 \cdot 19^2 \implies \text{A401379}(693^2) = 1$ (ciclo recíproco $3 \to 11 \to 7 \to 3$ con único primo externo $Q = 19$).
-  3. $N_3 = 1386^2 = 1{,}920{,}996 = 2^2 \cdot 3^4 \cdot 7^2 \cdot 11^2$ (4 de los primeros 5 primos $\{2, 3, 7, 11\}$, falta solo $5$): $\sigma(1386^2) = 3 \cdot 7^2 \cdot 11^2 \cdot 19^2 = 6{,}406{,}981 \implies \text{A401379}(1386^2) = 1$.
+  3. $N_3 = 1386^2 = 1{,}920{,}996 = 2^2 \cdot 3^4 \cdot 7^2 \cdot 11^2$ (4 de los primeros 5 primos $\{2, 3, 7, 11\}$, falta solo $5$): $\sigma(1386^2) = 3 \cdot 7^2 \cdot 11^2 \cdot 19^2 = 6{,}421{,}107 \implies \text{A401379}(1386^2) = 1$.
 
 ---
 

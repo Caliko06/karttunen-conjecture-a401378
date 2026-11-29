@@ -417,13 +417,8 @@ theorem karttunen_two_three (e₁ e₂ : ℕ) (he₁ : 1 ≤ e₁) (he₂ : 1 �
     refine ⟨⟨hp, dvd_trans hpM hM₂_dvd, by omega⟩, ?_⟩
     intro hbad
     rcases hN_pf p (Nat.mem_primeFactors.mpr hbad) with rfl | rfl
-    · have h2m := geom_sum_three_mul_two r₂
-      rw [← hM₂_sum] at h2m
-      rcases hpM with ⟨c, hc⟩
-      have h3odd : (3 ^ r₂) % 2 = 1 := by rw [Nat.pow_mod]; simp
-      have h2m_mod : (M₂ * 2 + 1) % 2 = 1 := by omega
-      -- Wait: if 2 ∣ M₂, `M₂ * 2` is already even regardless! Wait: why can't 2 divide M₂?!
-      -- Because `M₂ = ∑ i ∈ range r₂, 3^i` with `r₂ = 2k + 1` IS ODD (`geom_sum_even_odd`)!
+    · rcases hpM with ⟨c, hc⟩
+      -- `M₂ = ∑ i ∈ range r₂, 3^i` has an odd number of odd terms, so `2 ∤ M₂`.
       rcases hr₂_odd with ⟨k, hk⟩
       have hoddM₂ : Odd M₂ := by
         rw [hM₂_sum, hk]

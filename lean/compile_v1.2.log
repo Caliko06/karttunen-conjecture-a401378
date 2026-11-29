@@ -1,0 +1,28 @@
+'Karttunen.sigma1_prime_even_pow_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Karttunen.sigma1_prime_pow_dvd_of_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Karttunen.A401379_le_of_sigma_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Karttunen.phi3_common_divisor_dvd' depends on axioms: [propext, Quot.sound]
+'Karttunen.mersenne_eq_prime_pow_exp_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Karttunen.mersenne_prime_not_dvd_three_odd_pow_sub_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Karttunen.karttunen_two_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Karttunen.sharpness_20_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Karttunen.sharpness_1386_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+       25.24 real         4.70 user         5.20 sys
+          3019489280  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              184839  page reclaims
+              147386  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+               30461  voluntary context switches
+              116344  involuntary context switches
+         12111670149  instructions retired
+          5859086663  cycles elapsed
+           127825136  peak memory footprint
+rc=0
