@@ -2,14 +2,10 @@ cff-version: 1.2.0
 title: "Cyclotomic Reductions, Resultant Obstructions, and Unconditional Families for Karttunen's Conjecture on Prime-Consecutive Squares (OEIS A401378)"
 message: "If you use these proofs, Lean formalizations, or search algorithms, please cite this work."
 type: software
-version: "1.0"
+version: "1.1"
 authors:
   - family-names: Miranda
     given-names: Angel
-  - family-names: Petrovich
-    given-names: Petronila
-  - family-names: Weri
-    given-names: Glenn
 repository-code: "https://github.com/Caliko06/karttunen-conjecture-a401378"
 date-released: 2026-11-28
 keywords:

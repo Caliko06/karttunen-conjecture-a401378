@@ -1,6 +1,6 @@
 # Cyclotomic Reductions, Resultant Obstructions, and Unconditional Families for Karttunen's Conjecture (OEIS A401378)
 
-**Authors:** Angel Miranda, Petronila Petrovich, Glenn Weri
+**Author:** Angel Miranda
 
 Formal Lean 4 + Mathlib proofs, Diophantine resultant obstructions, hypergraph classification, and exhaustive C++ verification for Antti Karttunen's conjecture ([OEIS A401378](https://oeis.org/A401378), October 31, 2026; see also [A401379](https://oeis.org/A401379), [A401377](https://oeis.org/A401377), [A105402](https://oeis.org/A105402), [A401386](https://oeis.org/A401386), [A166329](https://oeis.org/A166329)):
 
@@ -39,8 +39,8 @@ shasum -a 256 -c HASHES.sha256                                  # verify cryptog
 ## How to Cite
 
 ```bibtex
-@misc{miranda_petrovich_weri_2026_a401378,
-  author       = {Miranda, Angel and Petrovich, Petronila and Weri, Glenn},
+@misc{miranda_2026_a401378,
+  author       = {Miranda, Angel},
   title        = {Cyclotomic Reductions, Resultant Obstructions, and Unconditional Families for {K}arttunen's Conjecture on Prime-Consecutive Squares ({OEIS} {A401378})},
   year         = {2026},
   howpublished = {\url{https://github.com/Caliko06/karttunen-conjecture-a401378}},
