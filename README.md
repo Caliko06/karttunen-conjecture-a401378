@@ -2,6 +2,8 @@
 
 **Author:** Angel Miranda
 
+**DOI:** [10.5281/zenodo.24660683](https://doi.org/10.5281/zenodo.24660683) (Zenodo, version 1.2)
+
 Formal Lean 4 + Mathlib proofs, Diophantine resultant obstructions, hypergraph classification, and exhaustive C++ verification for Antti Karttunen's conjecture ([OEIS A401378](https://oeis.org/A401378), October 31, 2026; see also [A401379](https://oeis.org/A401379), [A401377](https://oeis.org/A401377), [A105402](https://oeis.org/A105402), [A401386](https://oeis.org/A401386), [A166329](https://oeis.org/A166329)):
 
 > For every perfect square $N$ whose distinct prime factors form a consecutive block of at least two primes, $\sigma(N)$ has at least two distinct prime factors that do not divide $N$ ($\omega_{\mathrm{ext}}(N) = \mathrm{A401379}(N) \ge 2$).
@@ -23,7 +25,7 @@ Formal Lean 4 + Mathlib proofs, Diophantine resultant obstructions, hypergraph c
 ./verificar.sh                                                  # C++ certificates + Lean 4 verification
 cd lean && lake exe cache get && lake env lean Karttunen.lean   # standalone Lean 4 + Mathlib check
 cd paper && tectonic a401378.tex                                # compile arXiv PDF
-shasum -a 256 -c HASHES.sha256                                  # verify cryptographic manifest
+git checkout v1.2 && shasum -a 256 -c HASHES.sha256             # verify cryptographic manifest (certifies tag v1.2)
 ```
 
 ## Repository Structure
@@ -43,8 +45,10 @@ shasum -a 256 -c HASHES.sha256                                  # verify cryptog
   author       = {Miranda, Angel},
   title        = {Cyclotomic Reductions, Resultant Obstructions, and Unconditional Families for {K}arttunen's Conjecture on Prime-Consecutive Squares ({OEIS} {A401378})},
   year         = {2026},
-  howpublished = {\url{https://github.com/Caliko06/karttunen-conjecture-a401378}},
-  note         = {Preprint, Version 1.2}
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.24660683},
+  url          = {https://doi.org/10.5281/zenodo.24660683},
+  note         = {Preprint, Version 1.2. Code: \url{https://github.com/Caliko06/karttunen-conjecture-a401378}}
 }
 ```
 

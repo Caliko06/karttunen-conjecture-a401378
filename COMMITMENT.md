@@ -21,9 +21,12 @@ v1.0 was stamped with fingerprint `1b0e642ffdda7f53d7821e0c5f8f849efc367fddf8ea7
 ## Verify
 
 ```sh
+git checkout v1.2                  # the manifest certifies the v1.2 tag
 shasum -a 256 -c HASHES.sha256     # every file matches the commitment
 shasum -a 256 HASHES.sha256        # prints the fingerprint above
 ots verify HASHES.sha256.ots       # Bitcoin-anchored timestamp (pip install opentimestamps-client)
 ```
 
 The git tag `v1.1` and the GitHub release carry the same fingerprint.
+
+After the v1.2 tag, `README.md`, `CITATION.cff` and this file were edited on `main` only to add the Zenodo DOI 10.5281/zenodo.24660683; the Zenodo deposit carries the same `HASHES.sha256`.
